@@ -121,6 +121,3 @@ python src/iot/edge_pipeline.py
 
 ## 📄 License
 This project is part of an academic thesis. All rights reserved.
-
-## 👤 Author
-**Usha** — [GitHub](https://github.com/I-iUsha)
