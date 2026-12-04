@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environment
+venv/
+env/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Heavy PyTorch Model checkpoints (>80MB each — keep on disk or download separately)
+outputs/models/*.pth
+
+# Heavy raw image folders (reproducible with main.py)
+outputs/masks/
+outputs/augmented/
+outputs/field_results/*.jpg
+outputs/field_results/*.png
+
+# Dataset images (too large for git)
+dataset/train/*.jpg
+dataset/valid/*.jpg
+
+# Keep directory structure
+!outputs/models/.gitkeep
+!outputs/imse/.gitkeep
+!outputs/masks/.gitkeep
+!outputs/augmented/.gitkeep
+!outputs/results/.gitkeep
+!outputs/field_results/.gitkeep
+!outputs/reports/.gitkeep
+
+# Jira
+jira_import.csv

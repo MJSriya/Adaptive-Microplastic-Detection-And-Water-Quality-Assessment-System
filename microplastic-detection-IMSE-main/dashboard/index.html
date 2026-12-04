@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Microplastics Environmental Dashboard</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i data-lucide="droplet" class="logo-icon"></i>
+                <h2>EcoPlast Monitor</h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-target="overview">
+                    <i data-lucide="layout-dashboard"></i> Overview
+                </button>
+                <button class="nav-item" data-target="live-map">
+                    <i data-lucide="map"></i> Live Map
+                </button>
+                <button class="nav-item" data-target="upload-analyze">
+                    <i data-lucide="upload-cloud"></i> Upload & Analyze
+                </button>
+                <button class="nav-item" data-target="reports">
+                    <i data-lucide="file-text"></i> Reports
+                </button>
+                <button class="nav-item" data-target="analytics">
+                    <i data-lucide="bar-chart-2"></i> Analytics
+                </button>
+                <button class="nav-item" data-target="history">
+                    <i data-lucide="history"></i> History
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Dashboard Overview</h1>
+                <div class="user-profile">
+                    <div class="dropdown-wrapper">
+                        <div class="notification-trigger" id="notification-btn">
+                            <i data-lucide="bell" class="notification-icon"></i>
+                            <span class="notification-dot"></span>
+                        </div>
+                        <div class="dropdown-menu notification-dropdown" id="notification-dropdown">
+                            <div class="dropdown-header">
+                                <h4>Notifications</h4>
+                                <span class="badge" id="notif-badge">Live</span>
+                            </div>
+                            <div class="notification-list" id="notification-list">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-wrapper">
+                        <div class="avatar" id="profile-btn">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="dropdown-menu profile-dropdown" id="profile-dropdown">
+                            <div class="profile-header">
+                                <div class="profile-avatar"><i data-lucide="user"></i></div>
+                                <div>
+                                    <h4>Usha</h4>
+                                    <p>Lead Researcher</p>
+                                    <span class="profile-tag">Team Astro</span>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <ul class="profile-menu">
+                                <li><i data-lucide="user-check"></i> Project Lead</li>
+                                <li><i data-lucide="cpu"></i> Raspberry Pi 5 Connected</li>
+                                <li><i data-lucide="shield-check"></i> IMSE Model v1.0</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- Overview Section -->
+                <section id="overview" class="view-section active">
+                    <div class="summary-cards">
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i data-lucide="microscope"></i></div>
+                            <div class="stat-info">
+                                <h3>Total Analyses</h3>
+                                <p class="stat-value" id="kpi-total-analyses">1</p>
+                                <span class="trend positive"><i data-lucide="trending-up"></i> Live Samples</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i data-lucide="target"></i></div>
+                            <div class="stat-info">
+                                <h3>Particles Detected</h3>
+                                <p class="stat-value" id="kpi-total-particles">4</p>
+                                <span class="trend positive"><i data-lucide="trending-up"></i> Total Count</span>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon"><i data-lucide="alert-triangle"></i></div>
+                            <div class="stat-info">
+                                <h3>Avg Risk Score</h3>
+                                <p class="stat-value" id="kpi-avg-risk">6.1/10</p>
+                                <span class="trend neutral"><i data-lucide="shield-alert"></i> Environmental Index</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="overview-grid">
+                        <div class="card chart-container">
+                            <h3>Contamination Levels</h3>
+                            <canvas id="contaminationDonut"></canvas>
+                        </div>
+                        <div class="card recent-table-container">
+                            <div class="table-header-row">
+                                <h3>Recent Results</h3>
+                                <span class="table-badge"><i data-lucide="activity" style="width:12px;height:12px;display:inline;"></i> Live Feed</span>
+                            </div>
+                            <div class="table-scroll-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Sample ID</th>
+                                            <th>Location</th>
+                                            <th>Particles</th>
+                                            <th>Risk</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-results-body">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Live Map Section -->
+                <section id="live-map" class="view-section">
+                    <div class="card full-height">
+                        <div class="map-controls">
+                            <h3>Interactive Contamination Map <span class="map-data-badge demo" id="map-data-badge">● Demo Data</span></h3>
+                            <div class="layer-toggles">
+                                <label><input type="radio" name="mapLayer" value="heatmap" checked> Heatmap</label>
+                                <label><input type="radio" name="mapLayer" value="choropleth"> Regional</label>
+                                <label><input type="checkbox" id="markerToggle" checked> Show Markers</label>
+                            </div>
+                        </div>
+                        <div id="map" class="map-container"></div>
+                    </div>
+                </section>
+
+                <!-- Upload & Analyze Section -->
+                <section id="upload-analyze" class="view-section">
+                    <div class="upload-grid">
+                        <div class="card upload-area" id="drop-zone">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                            <h3>Drag & Drop Sample Image</h3>
+                            <p>or click to browse</p>
+                            <input type="file" id="file-input" hidden accept="image/*">
+                            <button class="btn primary">Select Image</button>
+                        </div>
+                        <div class="card analysis-preview">
+                            <h3>Analysis Preview</h3>
+                            <div class="preview-split empty" id="preview-split-box">
+                                <div class="original-preview" id="original-preview-container">
+                                    <span>Original</span>
+                                    <div class="placeholder" id="original-placeholder"><i data-lucide="image"></i></div>
+                                </div>
+                                <div class="mask-preview" id="mask-preview-container">
+                                    <span>Segmentation Mask</span>
+                                    <div class="placeholder" id="mask-placeholder"><i data-lucide="layers"></i></div>
+                                </div>
+                            </div>
+                            <button class="btn primary full-width" id="analyze-btn" disabled>Run IMSE Analysis</button>
+                        </div>
+                    </div>
+                    <div class="analysis-results card hidden" id="analysis-results-panel">
+                        <h3>IMSE Analysis Results</h3>
+                        <div class="results-grid">
+                            <div class="stats-panel">
+                                <p><strong>Selected Model:</strong> <span id="res-model" style="color:var(--primary);font-weight:700">UNet</span></p>
+                                <p><strong>Particles Detected:</strong> <span id="res-particles">12</span></p>
+                                <p><strong>Contamination Level:</strong> <span id="res-level" class="status-badge status-med">Moderate</span></p>
+                                <p><strong>Risk Assessment:</strong> <span id="res-risk">5.8 / 10</span></p>
+                                <p><strong>Image Quality:</strong> <span id="res-quality" style="color:var(--text-muted);font-size:0.8rem">Blur: High | Contrast: Optimal</span></p>
+                            </div>
+                            <div class="radar-container">
+                                <canvas id="featureRadar"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports" class="view-section">
+                    <div class="card">
+                        <div class="section-header" style="flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <h3 style="margin-bottom: 0.25rem;">Generated Environmental Reports</h3>
+                                <span class="badge" id="reports-count-badge" style="background: rgba(14, 165, 233, 0.15); color: #0ea5e9; font-size: 0.75rem; padding: 2px 8px; border-radius: 12px;">0 Reports</span>
+                            </div>
+                            <div class="report-actions-header" style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                                <div class="search-box" style="margin: 0;">
+                                    <i data-lucide="search"></i>
+                                    <input type="text" id="report-search-input" placeholder="Search reports...">
+                                </div>
+                                <button class="btn secondary" id="refresh-reports-btn"><i data-lucide="refresh-cw"></i> Refresh</button>
+                                <button class="btn outline" id="remove-reports-toggle-btn" style="border-color: rgba(239, 68, 68, 0.45); color: #f87171;">
+                                    <i data-lucide="trash-2"></i> Remove
+                                </button>
+                                <div id="reports-delete-toolbar" style="display: none; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                    <button class="btn secondary small" id="reports-select-all-btn"><i data-lucide="check-square"></i> Select All</button>
+                                    <button class="btn small" id="reports-delete-selected-btn" style="background: #ef4444; color: #ffffff; border: none;"><i data-lucide="trash-2"></i> Delete Selected (<span id="selected-reports-count">0</span>)</button>
+                                    <button class="btn outline small" id="reports-cancel-delete-btn"><i data-lucide="x"></i> Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reports-scroll-container">
+                            <div class="reports-grid" id="reports-grid">
+                                <div class="report-empty-state">
+                                    <i data-lucide="file-search" style="width:48px;height:48px;opacity:0.3"></i>
+                                    <p>No reports generated yet. Run an analysis to generate your first environmental report.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Report Viewer Modal -->
+                <div class="modal-overlay" id="report-modal" style="display:none">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="modal-report-title">Report</h3>
+                            <div class="modal-actions">
+                                <button class="btn primary small" id="modal-download-pdf"><i data-lucide="file-check"></i> Export Government PDF (EnviStats)</button>
+                                <button class="btn secondary small" id="modal-download-md"><i data-lucide="download"></i> Download .md</button>
+                                <button class="btn outline small" id="modal-close"><i data-lucide="x"></i></button>
+                            </div>
+                        </div>
+                        <div class="modal-body" id="modal-report-body">
+                            <!-- Report content rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <section id="analytics" class="view-section">
+                    <div class="charts-grid">
+                        <div class="card chart-container">
+                            <h3>Model Performance (IoU)</h3>
+                            <canvas id="modelBarChart"></canvas>
+                        </div>
+                        <div class="card chart-container">
+                            <h3>Particle Size Distribution</h3>
+                            <canvas id="sizeBarChart"></canvas>
+                        </div>
+                        <div class="card chart-container full-width">
+                            <h3>Historical Contamination Trend</h3>
+                            <canvas id="trendLineChart"></canvas>
+                        </div>
+                        <div class="card chart-container">
+                            <h3>IMSE Model Usage</h3>
+                            <canvas id="modelPieChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Section -->
+                <section id="history" class="view-section">
+                    <div class="card">
+                        <div class="table-header">
+                            <h3>Analysis History</h3>
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="history-search-input" placeholder="Search samples...">
+                            </div>
+                        </div>
+                        <div class="table-scroll-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Sample ID</th>
+                                        <th>Location</th>
+                                        <th>Model Used</th>
+                                        <th>Accuracy</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- CDNs -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
